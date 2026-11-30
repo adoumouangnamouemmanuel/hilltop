@@ -231,7 +231,9 @@ select throws_ok($$insert into public.messages (conversation_id, sender_id, body
   select public.start_conversation('casio-fx82'), current_setting('test.stu')::uuid, 'Look', id
   from public.listings where seller_id <> current_setting('test.wellington')::uuid and status = 'active' limit 1$$,
   '23514', null, 'a message can''t show someone else''s item');
-select is(public.account_page('conversations') -> 'items' -> 0 -> 'messages' -> 0 -> 'listing' ->> 'id', 'casio-fx82',
+-- Found by text: messages written in one transaction share a timestamp, so their order isn't fixed.
+select is((select m -> 'listing' ->> 'id' from jsonb_array_elements(public.account_page('conversations') -> 'items' -> 0 -> 'messages') m
+  where m ->> 'body' = 'Still available?'), 'casio-fx82',
   'chat history carries each message''s item card');
 select is((select count(*)::int from public.notifications where profile_id <> current_setting('test.stu')::uuid), 0,
   'students only see their own notifications');
