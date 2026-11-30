@@ -17,7 +17,7 @@ export default async function globalSetup(config: FullConfig) {
       const page = await browser.newPage({ baseURL });
       await page.goto("/sign-in?next=/me");
       await page.locator("html[data-hydrated='true']").waitFor({ state: "attached" });
-      await page.getByLabel("Ashesi email").fill(email);
+      await page.getByLabel("Email", { exact: true }).fill(email);
       const since = Date.now();
       await page.getByRole("button", { name: "Email me a code" }).click();
       // Fail with what the page said, not just a missing code field. Next.js has an

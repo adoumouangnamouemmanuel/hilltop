@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { safeNext } from "@/lib/redirect";
 
-/** Finishes a school (OAuth) sign-in: swaps the one-time code for a session cookie. */
+/** Finishes a Google (OAuth) sign-in: swaps the one-time code for a session cookie. */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
@@ -20,5 +20,5 @@ export async function GET(request: NextRequest) {
     const { error } = await client.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
-  return NextResponse.redirect(new URL("/sign-in?error=school", url.origin));
+  return NextResponse.redirect(new URL("/sign-in?error=google", url.origin));
 }

@@ -96,11 +96,9 @@ export function CheckoutDialog({
       <AnimatePresence mode="wait" initial={false}>
         {!user ? (
           <Pane key="auth">
-            <p className="text-sm leading-6 text-ink-500">
-              Hilltop is for verified Ashesi students only. Log in with your school email to buy with protection.
-            </p>
+            <p className="text-sm leading-6 text-ink-500">Log in with Google or your email to reserve this item.</p>
             <Link href={`/sign-in?next=/listing/${listing.id}`} className={buttonClass("dark", "lg", "mt-5 w-full")}>
-              Continue with Ashesi email
+              Log in to continue
             </Link>
           </Pane>
         ) : step === "done" && order ? (

@@ -10,9 +10,9 @@ export default async function PrivacyPage() {
     [
       "What we keep",
       <>
-        Your school email, to check you&rsquo;re a student and send you sign-in codes. Your name, and your class year and major if you add
-        them. What you list, with its photos; your messages, offers, orders and reviews; items and searches you save; and listings you
-        report.
+        Your email address, to sign you in. If you use Google, we get your name and email from it. Your name, and your class year and major
+        if you add them. What you list, with its photos; your messages, offers, orders and reviews; items and searches you save; and
+        listings you report.
       </>,
     ],
     [

@@ -164,18 +164,13 @@ select throws_ok($$update public.admin_members set role_id = 'viewer' where emai
   '42501', null, 'the last owner can''t be demoted');
 
 -- Sign-up hook ---------------------------------------------------------------------
--- Only school emails and invited admins can create accounts.
+-- Anyone with an email address can create an account.
 select is(private.hook_before_user_created('{"user": {"email": "new.student@ashesi.edu.gh"}}'::jsonb), '{}'::jsonb,
   'school emails can sign up');
-select is(private.hook_before_user_created('{"user": {"email": "New.Student@Ashesi.edu.gh"}}'::jsonb), '{}'::jsonb,
-  'the domain check ignores case');
-select is(private.hook_before_user_created('{"user": {"email": "someone@gmail.com"}}'::jsonb)->'error'->>'http_code', '403',
-  'other emails are turned away');
-select is(private.hook_before_user_created('{"user": {"email": "someone@ashesi.edu.gh.evil.com"}}'::jsonb)->'error'->>'http_code', '403',
-  'look-alike domains are turned away');
-insert into public.admin_members (email, name, role_id) values ('helper@gmail.com', 'Outside Helper', 'viewer');
-select is(private.hook_before_user_created('{"user": {"email": "helper@gmail.com"}}'::jsonb), '{}'::jsonb,
-  'invited admins can sign up with any email');
+select is(private.hook_before_user_created('{"user": {"email": "someone@gmail.com"}}'::jsonb), '{}'::jsonb,
+  'other emails can sign up too');
+select is(private.hook_before_user_created('{"user": {"email": ""}}'::jsonb)->'error'->>'http_code', '400',
+  'an empty email is turned away');
 
 -- Listing rules from the published config ----------------------------------------------
 reset role;

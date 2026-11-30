@@ -6,10 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { firstName } from "@/lib/format";
-import { emailAllowed } from "@hilltop/shared/config";
+import { emailValid } from "@hilltop/shared/config";
 import { useConfig } from "@/lib/config";
-import { requestCode, schoolSignInAvailable, signInWithSchool, verifyCode } from "@/lib/auth";
-import { MicrosoftButton, OrDivider } from "@/components/auth-shell";
+import { requestCode, signInWithGoogle, verifyCode } from "@/lib/auth";
+import { GoogleButton, OrDivider } from "@/components/auth-shell";
 import { Confetti } from "@/components/confetti";
 import { buttonClass, cn } from "@/components/ui";
 import { safeNext } from "@/lib/redirect";
@@ -28,8 +28,6 @@ export function SignUpFlow() {
   const router = useRouter();
   const destination = safeNext(useSearchParams().get("next"));
   const config = useConfig();
-  const domain = config.access.allowedEmailDomains[0];
-  const domainList = config.access.allowedEmailDomains.map((d) => `@${d}`).join(" or ");
   const [step, setStep] = useState<"details" | "code" | "done">("details");
   const ids = useId();
   const [name, setName] = useState("");
@@ -43,7 +41,7 @@ export function SignUpFlow() {
 
   const errors = {
     name: name.trim().split(/\s+/).length < 2 && "Enter your first and last name",
-    email: !emailAllowed(email, config) && `Use your ${domainList} email`,
+    email: !emailValid(email) && "Enter a valid email address",
     year: !year && "Pick your class year",
     agree: !agree && "Please agree to the community rules",
   };
@@ -97,15 +95,14 @@ export function SignUpFlow() {
             Buy and sell with people from your campus. Takes a minute.
           </motion.p>
 
-          {config.access.allowSingleSignOn && (
+          {config.access.googleSignIn && (
             <>
               <motion.div variants={item} className="mt-7">
-                <MicrosoftButton
-                  comingSoon={!schoolSignInAvailable()}
+                <GoogleButton
                   loading={busy === "sso"}
                   onClick={async () => {
                     setBusy("sso");
-                    const problem = await signInWithSchool(destination);
+                    const problem = await signInWithGoogle(destination);
                     if (problem) {
                       setBusy(null);
                       setSendError(problem);
@@ -130,14 +127,14 @@ export function SignUpFlow() {
                 className={cn(field, show("name") ? "border-maroon-600" : "border-line-strong")}
               />
             </Field>
-            <Field label="Ashesi email" htmlFor={`${ids}-email`} error={show("email")}>
+            <Field label="Email" htmlFor={`${ids}-email`} error={show("email")}>
               <input
                 id={`${ids}-email`}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 type="email"
                 autoComplete="email"
-                placeholder={`ama.owusu@${domain}`}
+                placeholder="ama.owusu@gmail.com"
                 className={cn(field, show("email") ? "border-maroon-600" : "border-line-strong")}
               />
             </Field>
@@ -251,7 +248,7 @@ export function SignUpFlow() {
             </motion.span>
           </div>
           <h1 className="mt-8 text-[30px] font-semibold tracking-[-0.035em] text-ink-950">You&rsquo;re in, {firstName(name || "there")}</h1>
-          <p className="mt-2 text-[15px] text-ink-500">Your student account is verified. Taking you to the market.</p>
+          <p className="mt-2 text-[15px] text-ink-500">Your account is ready. Taking you to the market.</p>
         </motion.div>
       )}
     </AnimatePresence>

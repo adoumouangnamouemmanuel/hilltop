@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
-import { emailAllowed } from "@hilltop/shared/config";
+import { emailValid } from "@hilltop/shared/config";
 import { useConfig } from "@/lib/config";
-import { requestCode, schoolSignInAvailable, signInWithSchool, verifyCode } from "@/lib/auth";
+import { requestCode, signInWithGoogle, verifyCode } from "@/lib/auth";
 import { safeNext } from "@/lib/redirect";
 import { toast } from "@/lib/toast";
-import { MicrosoftButton, OrDivider, OtpInput } from "@/components/auth-shell";
+import { GoogleButton, OrDivider, OtpInput } from "@/components/auth-shell";
 import { buttonClass, cn } from "@/components/ui";
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
@@ -21,22 +21,20 @@ export function SignInFlow() {
   const params = useSearchParams();
   const destination = safeNext(params.get("next"));
   const config = useConfig();
-  const domain = config.access.allowedEmailDomains[0];
-  const domainList = config.access.allowedEmailDomains.map((d) => `@${d}`).join(" or ");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   // The address the code went to; kept apart from the input, which is still mounted while it animates out.
   const [sentTo, setSentTo] = useState("");
   const [error, setError] = useState<string | null>(
-    params.get("error") === "school" ? "School sign-in didn't finish. Try again, or use an email code." : null,
+    params.get("error") === "google" ? "Google sign-in didn't finish. Try again, or use an email code." : null,
   );
   const [busy, setBusy] = useState<"sso" | "code" | "verify" | null>(null);
 
   async function submitEmail(e: React.FormEvent) {
     e.preventDefault();
     const value = email.trim().toLowerCase();
-    if (!emailAllowed(value, config)) {
-      setError(`Use your student email address, ending in ${domainList}`);
+    if (!emailValid(value)) {
+      setError("Enter a valid email address");
       return;
     }
     setError(null);
@@ -77,18 +75,17 @@ export function SignInFlow() {
             Welcome back
           </motion.h1>
           <motion.p variants={item} className="mt-2 text-[15px] text-ink-500">
-            Log in with your Ashesi account to buy and sell.
+            Log in to buy and sell on campus.
           </motion.p>
 
-          {config.access.allowSingleSignOn && (
+          {config.access.googleSignIn && (
             <>
               <motion.div variants={item} className="mt-8">
-                <MicrosoftButton
-                  comingSoon={!schoolSignInAvailable()}
+                <GoogleButton
                   loading={busy === "sso"}
                   onClick={async () => {
                     setBusy("sso");
-                    const problem = await signInWithSchool(destination);
+                    const problem = await signInWithGoogle(destination);
                     if (problem) {
                       setBusy(null);
                       setError(problem);
@@ -104,7 +101,7 @@ export function SignInFlow() {
 
           <motion.div variants={item}>
             <label htmlFor="email" className="block text-sm font-medium text-ink-950">
-              Ashesi email
+              Email
             </label>
             <div
               className={cn(
@@ -122,7 +119,7 @@ export function SignInFlow() {
                   setEmail(e.target.value);
                   setError(null);
                 }}
-                placeholder={`firstname.lastname@${domain}`}
+                placeholder="you@example.com"
                 aria-invalid={!!error}
                 aria-describedby={error ? "email-error" : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink-950 outline-none placeholder:text-ink-400"

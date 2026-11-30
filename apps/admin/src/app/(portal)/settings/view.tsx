@@ -322,19 +322,12 @@ function General({ value: c, set, err }: SectionProps) {
           </Field>
         </div>
       </Group>
-      <Group title="Access" description="Only students with these email domains can create an account.">
-        <TagList
-          label="Allowed email domains"
-          values={c.access.allowedEmailDomains}
-          onChange={(v) => set({ access: { ...c.access, allowedEmailDomains: v.map((d) => d.replace(/^@/, "").toLowerCase()) } })}
-          placeholder="Add a domain, e.g. ashesi.edu.gh"
-        />
-        {err("access.allowedEmailDomains") && <p className="text-xs text-maroon-700">Add at least one domain.</p>}
-        <Row title="School single sign-on" description="Show the “Continue with school account” button on sign-in.">
+      <Group title="Access" description="Anyone can create an account with an email code.">
+        <Row title="Google sign-in" description="Show the “Continue with Google” button on sign-in and sign-up.">
           <Switch
-            label="School single sign-on"
-            checked={c.access.allowSingleSignOn}
-            onChange={(v) => set({ access: { ...c.access, allowSingleSignOn: v } })}
+            label="Google sign-in"
+            checked={c.access.googleSignIn}
+            onChange={(v) => set({ access: { ...c.access, googleSignIn: v } })}
           />
         </Row>
       </Group>

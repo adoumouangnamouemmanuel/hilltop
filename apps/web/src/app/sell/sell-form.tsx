@@ -84,11 +84,9 @@ export function SellForm() {
     return (
       <div className="mt-8 max-w-lg rounded-2xl border border-line p-8">
         <h1 className="text-lg font-semibold text-ink-950">Log in to start selling</h1>
-        <p className="mt-1.5 text-sm leading-6 text-ink-500">
-          Only verified Ashesi students can list items. It&rsquo;s what makes buyers trust you.
-        </p>
+        <p className="mt-1.5 text-sm leading-6 text-ink-500">Log in with Google or an email code to list items.</p>
         <Link href="/sign-in?next=/sell" className={buttonClass("dark", "lg", "mt-6")}>
-          Continue with Ashesi email
+          Log in to continue
         </Link>
       </div>
     );

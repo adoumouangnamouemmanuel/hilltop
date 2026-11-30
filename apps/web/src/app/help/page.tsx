@@ -86,7 +86,8 @@ export default async function HelpPage() {
       </div>
 
       <p className="mt-8 flex items-center gap-2 text-sm text-ink-500">
-        <ShieldCheck className="size-4 text-maroon-700" aria-hidden /> Only Ashesi students can join, checked with a school email.
+        <ShieldCheck className="size-4 text-maroon-700" aria-hidden /> Every account has a confirmed email address. Sign in with Google or
+        an email code.
       </p>
     </div>
   );

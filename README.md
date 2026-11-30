@@ -1,6 +1,6 @@
 # Hilltop
 
-A student marketplace for Ashesi: accounts verified to `@ashesi.edu.gh` emails, with reservations in the app and payment to the seller at pickup.
+A student marketplace for Ashesi: sign-in with Google or an emailed code, with reservations in the app and payment to the seller at pickup.
 
 Built with Next.js 16 (App Router), Tailwind CSS v4, Framer Motion, react-hook-form + zod, Poppins and Supabase, running on Cloudflare Workers. Everything is real: sign-in, listings and photos, messages, offers, notifications, orders, reviews, the admin portal and the platform config. Paying in the app (Paystack) is the one piece still to come; until then every order is reserved in the app and paid to the seller at pickup.
 
@@ -115,7 +115,7 @@ Supabase (Postgres) holds everything; the schema lives in `supabase/migrations`.
 - **Local:** `npx supabase start` (needs Docker), then `npm run db:reset` to rebuild with the seed, `npm run db:test` for the security tests, `npm run db:types` to regenerate `packages/shared/src/database.types.ts`.
 - **Seed:** `npm run db:seed-files` regenerates `supabase/bootstrap.sql` (roles, default config, owner invite; also used on production) and `supabase/seed.sql` (demo sellers and listings; local only) from the shared TypeScript data.
 - **Security model:** every table is closed by default; access is granted column by column and filtered by row-level policies. Admin powers come from `has_permission()`, which reads the roles and team managed in the admin portal. Profiles can exist before their owner signs up: the team creates a seller's shop with a claim email, and the student's first sign-in with that email links it.
-- **Sign-up rules:** the `before_user_created` Auth Hook (`private.hook_before_user_created`) only lets school emails and invited admins create accounts; `handle_new_user` creates the profile, links a claimed shop and activates an admin invite. Sign-in emails use `supabase/templates/code.html`.
+- **Sign-up rules:** the `before_user_created` Auth Hook (`private.hook_before_user_created`) only rejects sign-ups without an email address (anyone can join, by email code or Google); `handle_new_user` creates the profile, links a claimed shop and activates an admin invite. Sign-in emails use `supabase/templates/code.html`.
 - **CI** applies the migrations to a fresh database and runs the security tests, the schema linter and Supabase's advisors on every push.
 
 ## Architecture

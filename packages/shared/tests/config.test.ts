@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deepEqual, defaultConfig, diffConfig, emailAllowed, findBannedWord, parseConfig, percent } from "../src/config";
+import { deepEqual, defaultConfig, diffConfig, emailValid, findBannedWord, parseConfig, percent } from "../src/config";
 import { allPermissions, can, defaultRoles, togglePermission } from "../src/permissions";
 
 describe("platform config", () => {
@@ -28,9 +28,11 @@ describe("platform config", () => {
     expect(deepEqual({ a: 1, b: undefined }, { a: 1 })).toBe(true);
   });
 
-  it("checks email domains and banned words", () => {
-    expect(emailAllowed("kofi@ASHESI.edu.gh", defaultConfig)).toBe(true);
-    expect(emailAllowed("kofi@gmail.com", defaultConfig)).toBe(false);
+  it("checks email addresses and banned words", () => {
+    expect(emailValid("kofi@ASHESI.edu.gh")).toBe(true);
+    expect(emailValid("kofi@gmail.com")).toBe(true);
+    expect(emailValid("kofi@gmail")).toBe(false);
+    expect(emailValid("not an email")).toBe(false);
     expect(findBannedWord("Selling a replica watch", ["replica"])).toBe("replica");
     expect(findBannedWord("Replicate this", ["replica"])).toBeNull();
     expect(percent(0.035)).toBe("3.5%");

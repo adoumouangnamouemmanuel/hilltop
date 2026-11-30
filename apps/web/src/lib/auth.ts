@@ -5,8 +5,8 @@ import { supabase } from "./supabase";
 import type { User } from "./types";
 
 /*
- * Sign-in with a 6-digit email code (Supabase Auth). Which email domains may
- * sign up is enforced by the database's sign-up hook, not only here.
+ * Sign-in with a 6-digit email code or with Google (Supabase Auth). Any email
+ * address can join; the database's sign-up hook only rejects empty addresses.
  */
 
 export type SignUpDetails = { fullName: string; classOf?: number | null; major?: string };
@@ -83,16 +83,16 @@ export function toUser(user: AuthUser | null | undefined): User | null {
   };
 }
 
-/** Signs in with the school's identity provider when one is set up (e.g. "azure" for Microsoft). */
-export async function signInWithSchool(next: string) {
+/** Signs in (or signs up) with Google. Supabase sends the person back to /auth/callback. */
+export async function signInWithGoogle(next: string) {
   const client = supabase();
-  const provider = process.env.NEXT_PUBLIC_SSO_PROVIDER as "azure" | "google" | undefined;
-  if (!client || !provider) return notConfigured;
+  if (!client) return notConfigured;
   const { error } = await client.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    provider: "google",
+    options: {
+      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      queryParams: { prompt: "select_account" },
+    },
   });
-  return error ? "We couldn't reach your school's sign-in. Try the email code instead." : null;
+  return error ? "We couldn't reach Google. Try the email code instead." : null;
 }
-
-export const schoolSignInAvailable = () => !!process.env.NEXT_PUBLIC_SSO_PROVIDER;

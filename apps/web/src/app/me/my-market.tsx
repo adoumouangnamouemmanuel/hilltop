@@ -38,7 +38,7 @@ export function MyMarket() {
         <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-950">Log in to see your account</h1>
         <p className="mt-2 text-sm text-ink-500">Your purchases, sales and payment holds live here.</p>
         <Link href="/sign-in?next=/me" className={buttonClass("dark", "lg", "mt-6")}>
-          Continue with Ashesi email
+          Log in to continue
         </Link>
       </div>
     );

@@ -46,10 +46,9 @@ export const platformConfigSchema = z.object({
     tagline: z.string().max(120),
     supportEmail: z.string().email(),
   }),
+  /** Anyone with an email address can join; Google sign-in can be switched off here. */
   access: z.object({
-    /** Email domains allowed to sign up, without the @. */
-    allowedEmailDomains: z.array(z.string().min(3)).min(1),
-    allowSingleSignOn: z.boolean(),
+    googleSignIn: z.boolean(),
   }),
   fees: z.object({
     /** Fraction of the item price charged to the buyer for protection, e.g. 0.04. */
@@ -208,7 +207,7 @@ export const defaultConfig: PlatformConfig = {
   version: 1,
   publishedAt: null,
   brand: { name: "Hilltop", tagline: "The Ashesi student marketplace", supportEmail: "support@hilltop.lumavok.com" },
-  access: { allowedEmailDomains: ["ashesi.edu.gh"], allowSingleSignOn: true },
+  access: { googleSignIn: true },
   fees: { buyerProtectionRate: 0.04, sellerFeeRate: 0 },
   payments: {
     inApp: false,
@@ -315,10 +314,9 @@ export const visibleCategories = (c: PlatformConfig) => c.categories.filter((cat
 export const enabledPaymentMethods = (c: PlatformConfig) => c.payments.methods.filter((m) => m.enabled);
 export const enabledBoostPlans = (c: PlatformConfig) => c.boostPlans.filter((p) => p.enabled);
 
-/** Builds the sign-in email check from the allowed domains. */
-export function emailAllowed(email: string, c: Pick<PlatformConfig, "access">) {
-  const match = /^[a-z0-9._%+-]+@([a-z0-9.-]+)$/i.exec(email.trim());
-  return !!match && c.access.allowedEmailDomains.some((d) => match[1].toLowerCase() === d.toLowerCase());
+/** Whether an email address looks valid enough to send a code to. */
+export function emailValid(email: string) {
+  return /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(email.trim());
 }
 
 /** Whether a piece of text contains a banned word (whole words, case-insensitive). */

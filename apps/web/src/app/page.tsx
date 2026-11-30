@@ -24,8 +24,7 @@ export default async function Home() {
       <section className="container-page grid grid-cols-1 items-center gap-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:pt-14">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink-700">
-            <BadgeCheck className="size-3.5 text-maroon-700" aria-hidden /> Only for{" "}
-            {config.access.allowedEmailDomains.map((d) => `@${d}`).join(", ")}
+            <BadgeCheck className="size-3.5 text-maroon-700" aria-hidden /> Made for Ashesi
           </span>
           <h1 className="mt-5 text-[38px] leading-[1.08] font-semibold tracking-[-0.04em] text-ink-950 sm:text-6xl">
             Buy and sell
